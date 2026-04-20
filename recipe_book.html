@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bite & Bliss — Warm Recipes (Intro + 26)</title>
+<style>
+/* ===== Base reset & fonts ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+/* Theme variables (warm tones) */
+:root{
+  --bg-image: url("background grey.jpg");
+  --text-main: #2b2b28;        /* warm dark gray for light mode body text */
+  --text-muted: #8a6f5b;       /* warm muted text for light mode */
+  --heading: #8b4513;          /* rich warm heading (saddle brown) for light mode */
+  --card-bg: rgba(255,250,245,0.85);
+  --btn-accent-start: #ff9966;
+  --btn-accent-end: #ff5e62;
+  --viewbtn-bg-start:#ffb07a;
+  --viewbtn-bg-end:#ff7b5b;
+  --overlay-light: linear-gradient(180deg, rgba(255,238,225,0.38), rgba(255,244,230,0.22));
+}
+body.dark{
+  --text-main: #f5e6d3;       /* warm off-white for dark mode body text */
+  --text-muted: #e7d6c8;      /* muted warm light for dark mode */
+  --heading: #ffdd99;         /* warm gold for headings in dark mode */
+  --card-bg: rgba(35,20,16,0.8);
+  --btn-accent-start: #e67e22;
+  --btn-accent-end: #d35400;
+  --viewbtn-bg-start:#f7b775;
+  --viewbtn-bg-end:#f39c12;
+  --overlay-light: linear-gradient(180deg, rgba(28,18,14,0.78), rgba(28,18,14,0.9));
+}
+
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial;
+  background: var(--bg-image) center/cover fixed no-repeat;
+  color: var(--text-main);
+  -webkit-font-smoothing:antialiased;
+  transition: background-color .35s, color .35s;
+}
+/* warm overlay */
+body::before{ content:""; position:fixed; inset:0; z-index:-2;
+  background: var(--overlay-light);
+}
+.wrap{max-width:1150px;margin:18px auto;padding:0 16px}
+
+header{ text-align:center; padding:18px 12px; background: var(--card-bg); backdrop-filter: blur(6px); border-radius:10px; }
+body.dark header{ background: rgba(35,20,16,0.8) }
+
+.brand{display:flex;gap:12px;align-items:center;justify-content:center}
+.logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#ff9966,#ff5e62);box-shadow:0 8px 22px rgba(0,0,0,0.12)}
+h1{font-size:28px;color:var(--heading);margin:0}
+
+.tag{color:var(--text-muted);margin-top:6px;font-size:14px}
+
+.controls{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.controls button{white-space:nowrap}
+.search{flex:1 1 420px;max-width:700px}
+.search input{width:100%;padding:12px 16px;border-radius:28px;border:2px solid rgba(255,150,100,0.25);background:rgba(255,255,255,0.92);outline:none;font-size:14px;color:var(--text-main)}
+body.dark .search input{background:rgba(30,20,18,0.7);color:var(--text-main);border:2px solid rgba(243,156,18,0.18)}
+
+.btn{padding:10px 14px;border-radius:22px;border:none;cursor:pointer;font-weight:700;color:#07121a;background:linear-gradient(90deg,var(--btn-accent-start),var(--btn-accent-end));box-shadow:0 8px 20px rgba(255,120,80,0.12);transition:transform .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(255,120,80,0.18)}
+.btn.secondary{background:linear-gradient(90deg,#ffd8b1,#ffc38a);color:#3b2f2f}
+body.dark .btn{background:linear-gradient(90deg,var(--btn-accent-start),var(--btn-accent-end));color:#07121a}
+body.dark .btn.secondary{background:linear-gradient(90deg,var(--viewbtn-bg-start),var(--viewbtn-bg-end));color:#2b180f}
+
+.hero{margin-top:18px;background:linear-gradient(180deg, rgba(255,248,240,0.7), rgba(255,244,230,0.5));border-radius:12px;padding:18px;box-shadow:0 10px 28px rgba(0,0,0,0.06)}
+body.dark .hero{background:linear-gradient(180deg, rgba(44,26,18,0.55), rgba(44,26,18,0.65))}
+
+.hero-grid{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hero-text{max-width:760px}
+.shayari{font-style:italic;font-size:20px;color:var(--heading);margin:8px 0; opacity:0; transform:translateY(-15px);}
+.shayari.show{animation:shayariPop 1.2s forwards;}
+.shayari .meaning{font-size:13px;color:var(--text-muted);margin-top:6px}
+
+@keyframes shayariPop{
+  0%{opacity:0; transform:translateY(-15px) scale(0.9);}
+  60%{opacity:1; transform:translateY(0) scale(1.05);}
+  100%{opacity:1; transform:translateY(0) scale(1);}
+}
+
+/* Grid & cards */
+.grid{margin-top:18px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));padding:12px 0}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.92));border-radius:12px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,0.08);transition:transform .28s ease,box-shadow .28s ease,background .28s;opacity:0;transform:translateY(12px) scale(.98);animation:cardIn .55s forwards}
+body.dark .card{background:linear-gradient(180deg, rgba(28,18,14,0.86), rgba(32,20,16,0.88));box-shadow:0 14px 30px rgba(0,0,0,0.45);color:var(--text-main)}
+.card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 18px 36px rgba(0,0,0,0.14)}
+.card img{width:100%;height:150px;object-fit:cover}
+.card-body{padding:12px 14px}
+.card h3{margin:0 0 8px 0;color:var(--heading);font-size:16px}
+body.dark .card h3{color:var(--heading)}
+.meta{font-size:13px;color:var(--text-muted);margin-bottom:6px}
+body.dark .meta{color:var(--text-muted)}
+.viewBtn{display:block;width:calc(100% - 28px);margin:8px 14px 8px 14px;padding:10px;border-radius:12px;border:none;font-weight:700;background:linear-gradient(90deg,var(--viewbtn-bg-start),var(--viewbtn-bg-end));color:#07121a;cursor:pointer}
+.viewBtn:hover{transform:translateY(-3px)}
+.videoBtn{display:block;width:calc(100% - 28px);margin:6px 14px 16px 14px;padding:10px;border-radius:12px;border:none;font-weight:700;background:linear-gradient(90deg,#ffd8b1,#ffc38a);color:#3b2f2f;cursor:pointer}
+.videoBtn:hover{transform:translateY(-3px)}
+
+@keyframes cardIn{ to{opacity:1;transform:translateY(0) scale(1)} }
+
+/* modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;z-index:300}
+.dialog{background:#fff;padding:16px;border-radius:12px;width:92%;max-width:900px;max-height:86vh;overflow:auto}
+body.dark .dialog{background:#3b241a;color:var(--text-main)}
+.dialog header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:transparent;padding-bottom:8px}
+.dialog img{width:100%;height:260px;object-fit:cover;border-radius:8px;margin-bottom:10px}
+.close{cursor:pointer;font-size:22px;background:none;border:none}
+
+/* forms */
+input[type="text"], input[type="url"], textarea, input[type="file"], input[type="number"], input[type="password"]{
+  width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid rgba(0,0,0,0.08);background:rgba(255,255,255,0.95); color: var(--text-main);
+}
+body.dark input[type="text"], body.dark textarea, body.dark input[type="password"]{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);color:var(--text-main)}
+
+footer{text-align:center;color:var(--text-muted);padding:22px 0;font-size:13px}
+
+/* ====== LIST INDENTATION FIX ======
+   Ensure recipe lists (ul/ol) inside cards and modal have comfortable left padding
+   so bullets/numbers don't touch the card edges.
+   Targeted to .card-body lists and modal lists (#modalIngredients, #modalSteps).
+*/
+.card-body ul,
+.card-body ol {
+  padding-left: 20px;  /* add left padding for card lists */
+  margin-left: 0;
+  margin-top: 6px;
+  margin-bottom: 6px;
+  line-height: 1.35;
+  list-style-position: outside;
+}
+
+.dialog ul,
+.dialog ol,
+#modalIngredients, #modalSteps {
+  padding-left: 22px;  /* slightly more inside modal for better readability */
+  margin-top: 6px;
+  margin-bottom: 6px;
+  line-height: 1.4;
+  list-style-position: outside;
+}
+
+/* Small screens */
+@media(max-width:720px){ .hero-grid{flex-direction:column;align-items:center} .hero-text{text-align:center} }
+</style>
+</head>
+<body class="light">
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div style="text-align:left;">
+      <h1>Bite & Bliss</h1>
+      <div class="tag">Cook • Share • Smile — warm recipes collection</div>
+    </div>
+  </div>
+
+  <div class="controls" style="margin-top:12px">
+    <div class="search"><input id="searchInput" type="text" placeholder="Search recipes by name..."></div>
+    <button class="btn" id="themeToggle">Toggle Theme</button>
+    <button class="btn secondary" id="openUploadBtn">Upload Recipe</button>
+    <button class="btn secondary" id="signInBtn">Sign In</button>
+    <button class="btn secondary" id="myRecipesBtn" style="display:none">My Recipes</button>
+    <!-- NEW: Change Password button -->
+    <button class="btn secondary" id="changePasswordBtn" style="display:none">Change Password</button>
+    <button class="btn secondary" id="signOutBtn" style="display:none">Sign Out</button>
+  </div>
+
+  <div class="hero" id="introPanel" style="margin-top:14px">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <div style="font-size:18px;color:var(--text-main)">Welcome to <strong>Bites & Bliss</strong> — a cozy collection of over more than 25 tested recipes. Explore familiar favorites, discover new dishes, and share your own.</div>
+        <div class="shayari" id="shayariText" style="margin-top:12px;">
+          “हर रेसिपी एक नई कहानी,<br>
+             स्वाद में छुपी है खुशियों की निशानी।”
+          <div class="meaning" style="margin-top:8px">— <em style="color:var(--heading)">“Each dish is a fresh story,With happiness hidden in every taste.”</em></div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <button class="btn" id="viewAllBtn">View All Recipes</button>
+          <button class="btn secondary" id="surpriseBtn">Surprise Me</button>
+        </div>
+        <div style="color:var(--text-muted);font-size:13px;margin-top:10px;text-align:center">Tip: search by name or click View All. Uploads are stored locally in your browser.</div>
+      </div>
+
+      <div style="width:220px">
+        <img src="background.jpg" alt="warm food" style="width:100%;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,0.08)">
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="grid" class="grid" style="display:none;padding:6px 0;"></div>
+</main>
+
+<footer>Made with ♥ — your uploads live only in your browser (localStorage).</footer>
+</div>
+
+<!-- Recipe modal -->
+<div id="recipeModal" class="modal" aria-hidden="true">
+  <div class="dialog" role="document">
+    <header>
+      <strong id="modalTitle">Recipe</strong>
+      <button class="close" id="modalClose">&times;</button>
+    </header>
+    <div id="modalContent">
+      <img id="modalImg" src="" alt="recipe image">
+      <div id="modalMeta" style="color:var(--text-muted);margin-bottom:8px"></div>
+      <div><h4 style="margin:8px 0 6px">Ingredients</h4><ul id="modalIngredients"></ul></div>
+      <div style="margin-top:12px"><h4 style="margin:8px 0 6px">Steps</h4><ol id="modalSteps"></ol></div>
+    </div>
+  </div>
+</div>
+
+<!-- Upload modal -->
+<div id="uploadModal" class="modal" aria-hidden="true">
+  <div class="dialog" role="document" style="max-width:900px">
+    <header><strong>Upload Recipe</strong><button class="close" id="uploadClose">×</button></header>
+    <div style="display:grid;grid-template-columns:1fr .95fr;gap:14px;margin-top:8px">
+      <div>
+        <form id="uploadForm" onsubmit="return false;">
+          <input id="u_title" type="text" placeholder="Recipe name (required)" required>
+          <input id="u_category" type="text" placeholder="Category (Snack, Main, Dessert)">
+          <div style="display:flex;gap:8px">
+            <input id="u_time" type="text" placeholder="Time (e.g., 25 min)">
+            <input id="u_servings" type="number" placeholder="Servings" min="1" max="20">
+          </div>
+          <input id="u_imageFile" type="file" accept="image/*">
+          <input id="u_imageUrl" type="url" placeholder="Or paste image URL (optional)">
+          <textarea id="u_ingredients" placeholder="Ingredients — one per line (required)" rows="5" required></textarea>
+          <textarea id="u_steps" placeholder="Steps — one per line (required)" rows="5" required></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px">
+            <button class="btn" id="u_submit" type="button">Add Recipe</button>
+          </div>
+        </form>
+      </div>
+      <div>
+        <div style="color:var(--text-muted)">Live preview</div>
+        <div id="uploadPreview" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sign In modal -->
+<div id="signInModal" class="modal">
+  <div class="dialog">
+    <header><strong>Sign In</strong><button class="close" id="signInClose">×</button></header>
+    <div style="margin-top:8px">
+      <input id="usernameInput" type="text" placeholder="Username">
+      <input id="passwordInput" type="password" placeholder="Password">
+      <div style="text-align:right;margin-top:8px">
+        <button class="btn" id="signInSubmit">Sign In / Register</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW: Change Password modal -->
+<div id="changePasswordModal" class="modal">
+  <div class="dialog">
+    <header><strong>Change Password</strong><button class="close" id="changePasswordClose">×</button></header>
+    <div style="margin-top:8px">
+      <input id="currentPassInput" type="password" placeholder="Current Password">
+      <input id="newPassInput" type="password" placeholder="New Password">
+      <input id="confirmPassInput" type="password" placeholder="Confirm New Password">
+      <div style="text-align:right;margin-top:8px">
+        <button class="btn" id="changePasswordSubmit">Update Password</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// DOM helpers
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+
+// 26 built-in recipes (original 24 + 2 appended at end) with video links
+const BUILTIN = [
+  {id:'paneer-tikka',title:'Paneer Tikka',img:'PaneerTikka.jpg',video:'https://www.youtube.com/watch?v=eRh7isUkEnQ',ingredients:['250g paneer cubes','1/2 cup thick curd','1 tbsp ginger-garlic paste','1 tsp red chili powder','1/2 tsp turmeric','1 tsp garam masala','1 tbsp lemon juice','Onion & capsicum cubes'],steps:['firstly, take ½ cup thick curd / yogurt.','further add in all the spices along with salt.','mix till all the spices are combined well with curd.','now add ½ onion petals, ½ cubed capsicum (red & green) and 5 cubes paneer.','also add 1 tsp of oil.','mix gently till all the vegetables are coated well.','mix gently till all the vegetables are coated well.','furthermore, to marinate, cover and refrigerate for 30 minutes.','after marination, insert the marinated paneer, capsicum and onions into wooden skewers.','further, roast it on a hot tawa or grill in oven or tandoor.','finally, sprinkle some chaat masala and serve paneer tikka immediately.']},
+
+  {id:'veg-biryani',title:'Veg Dum Biryani',img:'biryani.jpg',video:'https://www.youtube.com/watch?v=S5Ngh6CFRmc',ingredients:['2 cups basmati rice','Mixed veggies (carrot, beans, peas, potato)','1 large onion','Whole spices','2 tbsp biryani masala','1/2 cup curd','Saffron & ghee'],steps:['Parboil rice.','Sauté onions, add veggies and spices.','Layer rice and gravy; drizzle saffron milk and ghee.','Dum on low heat for 20 minutes.']},
+
+  {id:'masala-dosa',title:'Masala Dosa',img:'dosa.jpg',video:'https://www.youtube.com/watch?v=dSDnetWkXe8',ingredients:['Dosa batter','2 potatoes (boiled)','1 onion','Mustard seeds, curry leaves','Green chilies'],steps:['Temper mustard and curry leaves; sauté onions.','Add mashed potatoes and turmeric; mix.','Spread batter, add masala, roast till crisp.']},
+
+  {id:'hakka-noodles',title:'Veg Hakka Noodles',img:'noodle.jpg',video:'https://www.youtube.com/watch?v=xWZeQBLV6q4',ingredients:['200g noodles','Cabbage, carrot, capsicum','Soy sauce & vinegar','Garlic & spring onion'],steps:['Boil noodles and keep aside.','Stir-fry garlic and veggies on high flame.','Add sauces and toss noodles.']},
+
+  {id:'margherita-pizza',title:'Margherita Pizza',img:'cheese pizza.jpg',video:'https://www.youtube.com/watch?v=4VSW29yWPlA',ingredients:['Pizza base','Tomato sauce','Mozzarella','Basil'],steps:['Spread sauce, top with cheese and basil, bake until bubbly.']},
+
+  {id:'alfredo-pasta',title:'Creamy Alfredo Pasta',img:'alfredo.jpg',video:'https://youtu.be/AgPVyqm_ffQ',ingredients:['Penne','Butter & garlic','Cream & parmesan'],steps:['Boil pasta. Sauté garlic in butter; add cream and cheese; toss pasta and serve.']},
+
+  {id:'caprese-salad',title:'Caprese Salad',img:'Caprese Salad.jpg',video:'https://youtu.be/gOcfUgd4ekA',ingredients:['Tomatoes','Fresh mozzarella','Basil leaves','Olive oil & salt'],steps:['Slice tomatoes & cheese; layer with basil.','Drizzle olive oil and sprinkle salt.']},
+
+  {id:'chocolate-mousse',title:'Chocolate Mousse',img:'choco mousse.jpg',video:'https://youtu.be/oARRyPIvRLk',ingredients:['Dark chocolate','Eggs','Cream','Sugar'],steps:['Melt chocolate; whip cream and eggs separately.','Fold chocolate into eggs, then into cream. Chill 2 hrs.']},
+
+  {id:'veg-soup',title:'Mixed Veg Soup',img:'soup.jpg',video:'https://youtu.be/pVMDDVNrpkg',ingredients:['Carrot, beans, peas, corn','Garlic, ginger','Vegetable stock','Salt & pepper'],steps:['Boil veggies in stock; blend if smooth.','Season with salt & pepper; garnish with herbs.']},
+
+  {id:'spring-rolls',title:'Vegetable Spring Rolls',img:'spring.jpg',video:'https://youtu.be/-gOhyN8WJMY',ingredients:['Spring roll sheets','Cabbage, carrot, capsicum','Soy sauce, cornstarch'],steps:['Cook veggies with soy sauce.','Fill sheets; roll and seal.','Deep fry until golden.']},
+
+  {id:'chana-masala',title:'Chana Masala',img:'chana.jpg',video:'https://youtu.be/RXZsDHKlVGw',ingredients:['Chickpeas','Onion, tomato','Ginger garlic, spices'],steps:['Sauté onion & spices; add tomato and chickpeas.','Simmer 15–20 minutes; garnish with coriander.']},
+
+  {id:'dal-makhani',title:'Dal Makhani',img:'dal.jpg',video:'https://youtu.be/o3k55z-tv9I',ingredients:['Whole urad dal & rajma','Butter & cream','Ginger garlic, tomato'],steps:['Soak dal; pressure cook till soft.','Cook in tomato gravy; add butter & cream.']},
+
+  {id:'poha',title:'Poha',img:'poha.jpg',video:'https://youtu.be/hL-BnQF_gmI',ingredients:['Flattened rice','Onion, green chili','Mustard seeds, turmeric','Peanuts & coriander'],steps:['Rinse poha; temper spices, add onions.','Add poha and cook 2–3 min; garnish with peanuts.']},
+
+  {id:'idli-sambar',title:'Idli & Sambar',img:'idli.jpg',video:'https://youtu.be/LQPm20CSLSg',ingredients:['Idli batter','Tamarind sambar','Curry leaves, mustard'],steps:['Steam idlis.','Cook sambar with veggies & tamarind.','Serve hot with coconut chutney.']},
+
+  {id:'gulab-jamun',title:'Gulab Jamun',img:'gulabjamun.jpg',video:'https://youtu.be/Do9mk9mya_A',ingredients:['Milk powder','Flour','Sugar syrup'],steps:['Prepare dough; make small balls.','Deep fry until golden; soak in syrup.']},
+
+  {id:'rasgulla',title:'Rasgulla',img:'rasgulla.jpg',video:'https://youtu.be/7VDWtgqDun4',ingredients:['Paneer','Sugar syrup','Cardamom'],steps:['Knead paneer, shape balls.','Boil in sugar syrup until spongy.']},
+
+  {id:'pav-bhaji',title:'Pav Bhaji',img:'pavbhaji.jpg',video:'https://youtu.be/8whZ6bn49bg',ingredients:['Mixed veggies','Pav bhaji masala','Butter & buns'],steps:['Boil & mash veggies; cook with spices & butter.','Serve with buttered buns.']},
+
+  {id:'vada-pav',title:'Vada Pav',img:'vada.jpg',video:'https://youtu.be/LE-58cHgDaw',ingredients:['Potato filling','Gram flour batter','Pav buns','Chutney'],steps:['Make potato masala balls, coat with batter & fry.','Assemble in buns with chutney.']},
+
+  {id:'jalebi',title:'Jalebi',img:'jalebi.jpg',video:'https://youtu.be/0w471_wMPP0',ingredients:['Maida','Yogurt','Sugar syrup','Saffron'],steps:['Prepare batter; ferment.','Pipe batter in hot oil; soak in syrup.']},
+
+  {id:'paneer-butter-masala',title:'Paneer Butter Masala',img:'paneer-butter.jpg',video:'https://youtu.be/bUounn_Bmy4',ingredients:['Paneer','Tomato gravy','Butter, cream, spices'],steps:['Cook tomato gravy; add butter & cream.','Add paneer; simmer 5 min.']},
+
+  {id:'matar-paneer',title:'Matar Paneer',img:'matarpaneer.jpg',video:'https://youtu.be/RogbjOiwvXw',ingredients:['Paneer cubes','Green peas','Onion, tomato, spices'],steps:['Sauté onion & tomato; add spices.','Add peas & paneer; cook 5 min.']},
+
+  {id:'dal-tadka',title:'Dal Tadka',img:'dal-tadka.jpg',video:'https://youtu.be/AEJ7hsGOK4s',ingredients:['Toor dal','Onion, tomato, garlic','Ghee, cumin'],steps:['Cook dal; temper spices & pour on dal.']},
+
+  {id:'pulao',title:'Veg Pulao',img:'pulao.jpg',video:'https://youtu.be/nPi2GD2SqfQ',ingredients:['Basmati rice','Mixed veggies','Whole spices, ghee'],steps:['Sauté spices & veggies; add rice & water.','Cook till rice is fluffy.']},
+
+  {id:'kadhi',title:'Kadhi Pakora',img:'kadhi.jpg',video:'https://youtu.be/EeUgHolUC4E',ingredients:['Besan','Yogurt','Spices','Fritters'],steps:['Prepare yogurt gravy; fry pakoras.','Add pakoras to kadhi; simmer 10 min.']},
+
+  /* ==== Added to make 26 ==== */
+  {id:'aloo-paratha',title:'Aloo Paratha',img:'alooparantha.jpg',video:'https://youtu.be/9veUXkyqme0',ingredients:['2 cups whole wheat flour','3 medium potatoes (boiled & mashed)','Green chilies, coriander','Cumin, garam masala, chili powder','Ghee or oil'],steps:['Knead dough with flour, water, pinch of salt.','Mix mashed potatoes with spices & herbs.','Stuff, roll gently, and roast on tawa with ghee till golden.']},
+
+  {id:'veg-manchurian',title:'Veg Manchurian (Dry)',img:'veg-manchurian.jpg',video:'https://youtu.be/g_JxqBLz4lo?t=2',ingredients:['Grated cabbage & carrot','Cornflour & maida','Ginger-garlic, chili, spring onion','Soy sauce, vinegar','Pepper & salt'],steps:['Mix veggies with flours, shape balls, deep fry.','Stir-fry ginger-garlic, add sauces.','Toss fried balls in sauce; garnish with spring onion.']}
+];
+
+// ====== Persistence setup ======
+
+// Helper: convert File -> base64 data URL
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    const fr = new FileReader();
+    fr.onload = ()=>resolve(fr.result);
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+
+// Load saved recipes from localStorage and merge into BUILTIN
+let savedRecipes = JSON.parse(localStorage.getItem('recipes') || '[]');
+
+// If savedRecipes stored objects use property 'img' (we expect that).
+// Make sure savedRecipes uses same shape: id, title, category, time, servings, ingredients, steps, img
+// We will simply merge them (they may contain base64 in img or standard URLs)
+BUILTIN.push(...savedRecipes);
+
+// Local storage for users (existing logic preserved)
+let users = JSON.parse(localStorage.getItem('users')||'{}');
+let currentUser = null;
+
+// DOM elements
+const themeToggle = $('#themeToggle');
+const openUploadBtn = $('#openUploadBtn');
+const uploadModal = $('#uploadModal');
+const uploadClose = $('#uploadClose');
+const u_submit = $('#u_submit');
+const grid = $('#grid');
+const introPanel = $('#introPanel');
+const shayariText = $('#shayariText');
+const recipeModal = $('#recipeModal');
+const modalClose = $('#modalClose')||$('#modalClose')||$('#modalClose');
+const modalTitle = $('#modalTitle');
+const modalImg = $('#modalImg');
+const modalIngredients = $('#modalIngredients');
+const modalSteps = $('#modalSteps');
+const modalMeta = $('#modalMeta');
+const searchInput = $('#searchInput');
+
+const signInBtn = $('#signInBtn');
+const signInModal = $('#signInModal');
+const signInClose = $('#signInClose');
+const signInSubmit = $('#signInSubmit');
+const usernameInput = $('#usernameInput');
+const passwordInput = $('#passwordInput');
+
+const myRecipesBtn = $('#myRecipesBtn');
+const signOutBtn = $('#signOutBtn');
+
+/* NEW: Change Password elements */
+const changePasswordBtn = $('#changePasswordBtn');
+const changePasswordModal = $('#changePasswordModal');
+const changePasswordClose = $('#changePasswordClose');
+const changePasswordSubmit = $('#changePasswordSubmit');
+const currentPassInput = $('#currentPassInput');
+const newPassInput = $('#newPassInput');
+const confirmPassInput = $('#confirmPassInput');
+
+let uploadPreview = $('#uploadPreview');
+
+// Helpers
+function $v(id){return $('#'+id).value.trim()}
+function renderShayari(){ setTimeout(()=>shayariText.classList.add('show'),500); }
+renderShayari();
+
+themeToggle.onclick = ()=>document.body.classList.toggle('dark');
+openUploadBtn.onclick=()=>{uploadModal.style.display='flex';introPanel.style.display='none';};
+uploadClose.onclick=()=>{uploadModal.style.display='none';introPanel.style.display='block';};
+
+recipeModal.onclick=e=>{if(e.target==recipeModal)recipeModal.style.display='none';};
+uploadModal.onclick=e=>{if(e.target==uploadModal)uploadModal.style.display='none';};
+signInModal.onclick=e=>{if(e.target==signInModal)signInModal.style.display='none';};
+modalClose.onclick=()=>recipeModal.style.display='none';
+signInClose.onclick=()=>signInModal.style.display='none';
+
+/* NEW: change password modal interactions */
+changePasswordBtn.onclick=()=>{ if(!currentUser) return alert('Sign in first'); changePasswordModal.style.display='flex'; };
+changePasswordClose.onclick=()=>{ changePasswordModal.style.display='none'; currentPassInput.value=''; newPassInput.value=''; confirmPassInput.value=''; };
+changePasswordModal.onclick=e=>{ if(e.target==changePasswordModal){ changePasswordClose.onclick(); } };
+
+function openModal(r){
+  modalTitle.textContent=r.title;
+  modalImg.src=r.img;
+  modalIngredients.innerHTML=r.ingredients.map(i=>`<li>${i}</li>`).join('');
+  modalSteps.innerHTML=r.steps.map(s=>`<li>${s}</li>`).join('');
+  modalMeta.textContent=`${r.category||'Vegetarian'} • ${r.time||''} • Servings: ${r.servings||'-'}`;
+  recipeModal.style.display='flex';
+}
+
+// Search: isme agr match hoti hai to vo grid mai card dalva deta hai and agr nahi ti intro panel show kar deta hai.
+searchInput.oninput=()=>{
+  const q = searchInput.value.toLowerCase();
+  if(!q){grid.style.display='none';introPanel.style.display='block';return;}
+  grid.innerHTML='';
+  introPanel.style.display='none';
+  grid.style.display='grid';
+  const results = BUILTIN.filter(r=>r.title.toLowerCase().includes(q));
+  results.forEach(addCard);
+};
+
+// isme pehle har ek card ke liye ek div bnaya jata hai , phir jab user view recipe pe click krta hai to openRecipe fun call hota hai.
+function addCard(r){
+  const card = document.createElement('div');
+  card.className='card';
+  // include video button only if r.video exists
+  const videoButtonHTML = r.video ? `<button class="videoBtn">Watch Video</button>` : '';
+  card.innerHTML=`<img src="${r.img}" alt="${r.title}"><div class="card-body">
+  <h3>${r.title}</h3>
+  <div class="meta">${r.category||'Vegetarian'} • ${r.time||''}</div>
+  <button class="viewBtn">View Recipe</button>  
+  ${videoButtonHTML}
+  </div>`;
+  grid.appendChild(card);
+  // ensure card become visible (override initial opacity/animation)
+  setTimeout(()=>{ card.style.opacity = 1; card.style.transform = 'translateY(0) scale(1)'; }, 50);
+  card.querySelector('.viewBtn').onclick=()=>openModal(r);
+  if(r.video){
+    const vb = card.querySelector('.videoBtn');
+    if(vb) vb.onclick = ()=> window.open(r.video, '_blank');
+  }
+}
+
+// View all
+$('#viewAllBtn').onclick=()=>{
+  grid.innerHTML='';
+  introPanel.style.display='none';
+  grid.style.display='grid';
+  BUILTIN.forEach(addCard);
+};
+
+// Surprise
+$('#surpriseBtn').onclick=()=>{
+  const r = BUILTIN[Math.floor(Math.random()*BUILTIN.length)];
+  openModal(r);
+};
+
+// Sign in / register (fixed password after first set, persists to localStorage)
+signInBtn.onclick=()=>signInModal.style.display='flex';
+signInSubmit.onclick=()=>{
+  const user = usernameInput.value.trim();
+  const pass = passwordInput.value.trim();
+  if(!user || !pass) return alert('Enter username & password');
+
+  if(!users[user]){
+    // First-time registration → store password & persist
+    users[user]={password:pass,uploads:[]};
+    localStorage.setItem('users',JSON.stringify(users));
+    alert('Registered successfully!');
+  }else{
+    // Existing user → must match saved password
+    if(users[user].password!==pass) return alert('Wrong password');
+  }
+
+  currentUser = user;
+  signInModal.style.display='none';
+  signInBtn.style.display='none';
+  signOutBtn.style.display='inline-block';
+  myRecipesBtn.style.display='inline-block';
+  changePasswordBtn.style.display='inline-block'; // NEW
+  alert('Signed in as '+currentUser);
+};
+
+signOutBtn.onclick=()=>{
+  currentUser=null;
+  signInBtn.style.display='inline-block';
+  signOutBtn.style.display='none';
+  myRecipesBtn.style.display='none';
+  changePasswordBtn.style.display='none'; // NEW
+  alert('Signed out');
+};
+
+// NEW: Change Password submit\
+changePasswordSubmit.onclick=()=>{
+  if(!currentUser) return alert('Sign in first');
+  const current = currentPassInput.value.trim();
+  const newp = newPassInput.value.trim();
+  const confirm = confirmPassInput.value.trim();
+  if(!current || !newp || !confirm) return alert('Please fill all fields.');
+  if(users[currentUser].password !== current) return alert('Current password is incorrect.');
+  if(newp !== confirm) return alert('New passwords do not match.');
+
+  users[currentUser].password = newp;
+  localStorage.setItem('users', JSON.stringify(users));
+  changePasswordClose.onclick();
+  alert('Password updated successfully!');
+};
+
+// ============ Upload (now with base64 persistence) ============
+
+/* We'll register the default upload handler via addEventListener so edit flows can
+   temporarily replace the handler without accidentally losing it forever. */
+
+// asyn() use hota hai await() ko lagane ke liye jo asynchronous ko step by step function mai perfoem kevane ke liye
+// file ko read krne mai time lagta hai jiske liye hume w8 krni padti hai 
+// if we dont use await() to hume then() use krna padta hai jisse code thoda complex ho jata hai
+async function defaultUploadHandler(e){
+  if(!currentUser) return alert('Sign in first');
+  const id = 'r-'+Date.now();
+
+  // If a file is chosen, convert to base64; otherwise use URL if provided or empty string
+  let imgVal = '';
+  const fileInput = $('#u_imageFile');
+  if(fileInput && fileInput.files && fileInput.files[0]){
+    try{
+      imgVal = await fileToBase64(fileInput.files[0]);
+    }catch(err){
+      console.error('image to base64 failed',err);
+      imgVal = $('#u_imageUrl').value || '';
+    }
+  } else {
+    imgVal = $('#u_imageUrl').value || '';
+  }
+
+  const newR = {
+    id,
+    title:$v('u_title'),
+    category:$v('u_category'),
+    time:$v('u_time'),
+    servings:$v('u_servings'),
+    ingredients:$v('u_ingredients').split('\n').filter(Boolean),
+    steps:$v('u_steps').split('\n').filter(Boolean),
+    img: imgVal
+    // note: uploaded recipes do not have a video field by default
+  };
+  BUILTIN.push(newR);
+
+  // Persist new recipe in savedRecipes and localStorage
+  savedRecipes.push(newR);
+  localStorage.setItem('recipes', JSON.stringify(savedRecipes));
+
+  // Link upload to user
+  if(!users[currentUser]) users[currentUser] = {password:'', uploads:[]};
+  users[currentUser].uploads.push(id);
+  localStorage.setItem('users',JSON.stringify(users));
+  uploadModal.style.display='none';
+  // clear upload form
+  $('#u_title').value=''; $('#u_category').value=''; $('#u_time').value=''; $('#u_servings').value='';
+  $('#u_imageUrl').value=''; $('#u_imageFile').value=''; $('#u_ingredients').value=''; $('#u_steps').value='';
+  alert('Recipe uploaded!');
+}
+
+u_submit.addEventListener('click', defaultUploadHandler);
+
+// My Recipes dashboard (with edit/delete)
+myRecipesBtn.onclick=()=>{
+  if(!currentUser)return alert('Sign in first');
+  const myRecipes=BUILTIN.filter(r=>users[currentUser].uploads.includes(r.id));
+  if(myRecipes.length==0)return alert('You have no uploads yet.');
+  grid.innerHTML=''; introPanel.style.display='none'; grid.style.display='grid';
+  myRecipes.forEach(r=>{
+    const card=document.createElement('div');card.className='card';
+    const videoButtonHTML = r.video ? `<button class="videoBtn">Watch Video</button>` : '';
+    card.innerHTML=`<img src="${r.img}" alt="${r.title}"><div class="card-body">
+    <h3>${r.title}</h3>
+    <div class="meta">${r.category||'Vegetarian'} • ${r.time||''}</div>
+    <button class="viewBtn">View Recipe</button>
+    ${videoButtonHTML}
+    <div style="margin-top:6px;display:flex;gap:6px">
+      <button class="btn secondary editBtn">Edit</button>
+      <button class="btn deleteBtn">Delete</button>
+    </div>
+    </div>`;
+    grid.appendChild(card);
+    card.querySelector('.viewBtn').onclick=()=>openModal(r);
+    if(r.video){
+      const vb = card.querySelector('.videoBtn');
+      if(vb) vb.onclick = ()=> window.open(r.video, '_blank');
+    }
+
+    // Edit flow: open upload modal populated, then on save update object + persistence
+    card.querySelector('.editBtn').onclick=()=>{
+      introPanel.style.display='none';
+      uploadModal.style.display='flex';
+      $('#u_title').value=r.title;
+      $('#u_category').value=r.category||'';
+      $('#u_time').value=r.time||'';
+      $('#u_servings').value=r.servings||'';
+      $('#u_ingredients').value=(r.ingredients||[]).join('\n');
+      $('#u_steps').value=(r.steps||[]).join('\n');
+      // if img is base64, don't show in URL field; if remote URL, show
+      $('#u_imageUrl').value = (r.img && !r.img.startsWith('data:')) ? r.img : '';
+      $('#u_imageFile').value='';
+
+      // Create a temporary edit handler
+      const editHandler = async function editSaveHandler(evt){
+        // Update fields
+        r.title = $v('u_title');
+        r.category = $v('u_category');
+        r.time = $v('u_time');
+        r.servings = $v('u_servings');
+        r.ingredients = $v('u_ingredients').split('\n').filter(Boolean);
+        r.steps = $v('u_steps').split('\n').filter(Boolean);
+
+        // Handle image: prefer URL input if provided; else if file chosen convert to base64
+        const fileInput = $('#u_imageFile');
+        if($('#u_imageUrl').value){
+          r.img = $v('u_imageUrl');
+        } else if(fileInput && fileInput.files && fileInput.files[0]){
+          try{
+            r.img = await fileToBase64(fileInput.files[0]);
+          }catch(err){
+            console.error('failed image conversion on edit', err);
+          }
+        }
+        // Persist change to users (unchanged) and savedRecipes (find by id)
+        localStorage.setItem('users',JSON.stringify(users));
+
+        const sidx = savedRecipes.findIndex(b=>b.id===r.id);
+        if(sidx>-1){
+          savedRecipes[sidx] = r;
+          localStorage.setItem('recipes', JSON.stringify(savedRecipes));
+        } else {
+          // if didn't exist in savedRecipes but was edited (edge case), add it
+          savedRecipes.push(r);
+          localStorage.setItem('recipes', JSON.stringify(savedRecipes));
+        }
+        uploadModal.style.display='none';
+        // cleanup: remove this edit handler and restore default handler (already present)
+        u_submit.removeEventListener('click', editHandler);
+        alert('Recipe updated!');
+        // refresh My Recipes view
+        myRecipesBtn.click();
+      };
+
+      // Temporarily replace the click handler for editing
+      u_submit.removeEventListener('click', defaultUploadHandler);
+      u_submit.addEventListener('click', editHandler);
+    };
+
+    card.querySelector('.deleteBtn').onclick=()=>{
+      if(!confirm('Delete this recipe?'))return;
+      const idx=BUILTIN.findIndex(b=>b.id===r.id);
+      if(idx>-1)BUILTIN.splice(idx,1);
+      const uidx=users[currentUser].uploads.indexOf(r.id);
+      if(uidx>-1)users[currentUser].uploads.splice(uidx,1);
+      localStorage.setItem('users',JSON.stringify(users));
+
+      // Remove from savedRecipes and persist
+      const sidx = savedRecipes.findIndex(b=>b.id===r.id);
+      if(sidx>-1) savedRecipes.splice(sidx,1);
+      localStorage.setItem('recipes', JSON.stringify(savedRecipes));
+
+      myRecipesBtn.click();
+    };
+  });
+};
+
+// Initial small rendering when page loads so cards animate in
+// We'll show nothing until user interacts (search/viewAll) — but keep built-in available
+// If you want to show all by default, uncomment next line:
+// BUILTIN.forEach(addCard);
+
+// Provide quick access: if user clicks View All from hero (already in your HTML)
+const viewAllBtn = $('#viewAllBtn');
+if(viewAllBtn) viewAllBtn.onclick = ()=>{
+  grid.innerHTML='';
+  introPanel.style.display='none';
+  grid.style.display='grid';
+  BUILTIN.forEach(addCard);
+};
+
+// If user closes modal by clicking outside or on close:
+modalClose.onclick = ()=> recipeModal.style.display='none';
+uploadClose.onclick = ()=> { uploadModal.style.display='none'; introPanel.style.display='block'; };
+
+// Simple search support already wired earlier (searchInput.oninput)
+// jb bhi user kuch search krta hai to ye func har ek key stroke ke baad trigger hota hai.
+searchInput.oninput=()=>{
+  const q = searchInput.value.toLowerCase();
+  if(!q){grid.style.display='none';introPanel.style.display='block';return;} // ye dekhta hai agr searchbox khali hai to grid hide ho jata hai and intro panel show hota hai.
+  grid.innerHTML='';
+  introPanel.style.display='none';
+  grid.style.display='grid';
+  const results = BUILTIN.filter(r=>r.title.toLowerCase().includes(q));
+  results.forEach(addCard);
+};
+
+// If there are persisted saved recipes and you want to show them in grid on load, you can un-comment:
+if(savedRecipes.length>0){
+  // show saved recipes first (optional)
+  // savedRecipes.forEach(addCard);
+}
+
+// End of script
+</script>
+</body>
+</html>
+
